@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import LiveRideTracking from "./LiveRideTracking";
 
+const API = `${import.meta.env.VITE_API_URL}/api`;
+
 function DriverDashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const token = localStorage.getItem("access");
@@ -93,7 +95,7 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
   const fetchMyRides = async () => {
     try {
       const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+          `${API}/rides/my-rides/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -151,7 +153,7 @@ const fetchMyOrganization = async () => {
 
     try {
       const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+  `${API}/bookings/${bookingId}/status/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
