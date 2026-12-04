@@ -4,6 +4,58 @@ import LiveRideTracking from "./LiveRideTracking";
 
 const API = `${import.meta.env.VITE_API_URL}/api`;
 
+const apiFetch = async (url, options = {}) => {
+  let accessToken = localStorage.getItem("access");
+
+  const sendRequest = (currentToken) => {
+    return fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${currentToken}`,
+      },
+    });
+  };
+
+  let response = await sendRequest(accessToken);
+
+  if (response.status === 401) {
+    const refreshToken = localStorage.getItem("refresh");
+
+    if (!refreshToken) {
+      localStorage.clear();
+      navigate("/login/");
+      return response;
+    }
+
+    const refreshResponse = await fetch(
+      `${API}/users/token/refresh/`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ refresh: refreshToken }),
+      }
+    );
+
+    if (refreshResponse.ok) {
+      const refreshData = await refreshResponse.json();
+
+      accessToken = refreshData.access;
+      localStorage.setItem("access", accessToken);
+
+      response = await sendRequest(accessToken);
+    } else {
+      localStorage.clear();
+      navigate("/login/");
+    }
+  }
+
+  return response;
+};
+
+
 function DriverDashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const token = localStorage.getItem("access");
@@ -94,7 +146,7 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
   // Load driver's rides
   const fetchMyRides = async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
           `${API}/rides/my-rides/`,
         {
           headers: {
