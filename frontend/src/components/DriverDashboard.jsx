@@ -93,7 +93,7 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
   const fetchMyRides = async () => {
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -119,7 +119,7 @@ const fetchMyOrganization = async () => {
 
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -151,7 +151,7 @@ const fetchMyOrganization = async () => {
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -180,7 +180,7 @@ const fetchMyOrganization = async () => {
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -218,7 +218,7 @@ const fetchMyOrganization = async () => {
 
   try {
    const response = await fetch(
-    `https://ridesync-backend.onrender.com`,
+    "https://ridesync-backend-p7x5.onrender.com",
     {
       method: "PATCH",
       headers: {
@@ -263,7 +263,7 @@ const fetchParcelHistory = async () => {
 
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -293,7 +293,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
   try {
     const response = await fetch(
-      `https://ridesync-backend.onrender.com`,
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         method: "PATCH",
         headers: {
@@ -340,7 +340,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {
@@ -417,7 +417,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
     try {
       const response = await fetch(
-        `https://ridesync-backend.onrender.com`,
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "PATCH",
           headers: {

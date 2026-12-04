@@ -98,7 +98,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -153,7 +153,7 @@ const [organizationError, setOrganizationError] = useState("");
       }
 
       const response = await fetch(
-        `https://ridesync-backend.onrender.com`,
+      "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -182,7 +182,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -211,7 +211,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -242,7 +242,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.coms",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -282,7 +282,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {
@@ -326,7 +326,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {
@@ -345,7 +345,7 @@ const [organizationError, setOrganizationError] = useState("");
 
         // Get recommended drivers
         const recommendationResponse = await fetch(
-  `https://ridesync-backend.onrender.com`,
+  "https://ridesync-backend-p7x5.onrender.com",
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -389,7 +389,7 @@ const fetchParcelHistory = async () => {
 
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -422,7 +422,7 @@ const fetchOrganizations = async () => {
 
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -452,7 +452,7 @@ const fetchOrganizations = async () => {
 const fetchMyMemberships = async () => {
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -484,7 +484,7 @@ const handleJoinOrganization = async (organizationId) => {
 
   try {
     const response = await fetch(
-      "https://ridesync-backend.onrender.com",
+      "https://ridesync-backend-p7x5.onrender.com",
       {
         method: "POST",
         headers: {
@@ -528,7 +528,7 @@ const handleJoinOrganization = async (organizationId) => {
 
     try {
       const response = await fetch(
-        `https://ridesync-backend.onrender.com`,
+        ``,
         {
           method: "DELETE",
           headers: {
@@ -594,7 +594,7 @@ const organizationRides = filteredRides.filter(
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {
@@ -656,7 +656,7 @@ const organizationRides = filteredRides.filter(
 
     try {
   const response = await fetch(
-    `https://ridesync-backend.onrender.com`,
+    "https://ridesync-backend-p7x5.onrender.com",
     {
       method: "PATCH",
       headers: {
@@ -706,7 +706,7 @@ const organizationRides = filteredRides.filter(
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {

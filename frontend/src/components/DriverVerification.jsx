@@ -21,7 +21,7 @@ function DriverVerification() {
   const token = localStorage.getItem("access");
 
   useEffect(() => {
-    fetch("https://ridesync-backend.onrender.com", {
+    fetch("https://ridesync-backend-p7x5.onrender.com", {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -73,7 +73,7 @@ function DriverVerification() {
 
     try {
       const response = await fetch(
-        "https://ridesync-backend.onrender.com",
+        "https://ridesync-backend-p7x5.onrender.com",
         {
           method: "POST",
           headers: {

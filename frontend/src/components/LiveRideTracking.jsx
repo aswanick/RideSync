@@ -42,7 +42,7 @@ function LiveRideTracking({ rideId, token, mode }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const API = "https://ridesync-backend.onrender.com";
+  const API = "https://ridesync-backend-p7x5.onrender.com";
 
   // Send driver's current location to backend
   const updateLocation = async (latitude, longitude) => {
