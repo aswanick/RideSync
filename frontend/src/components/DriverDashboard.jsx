@@ -1,9 +1,11 @@
+
 import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import LiveRideTracking from "./LiveRideTracking";
 
 const API = `${import.meta.env.VITE_API_URL}/api`;
 
+// Automatic JWT token refresh
 const apiFetch = async (url, options = {}) => {
   let accessToken = localStorage.getItem("access");
 
@@ -17,14 +19,24 @@ const apiFetch = async (url, options = {}) => {
     });
   };
 
+  if (!accessToken) {
+    localStorage.removeItem("user");
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    window.location.href = "/login/";
+    throw new Error("Please log in again.");
+  }
+
   let response = await sendRequest(accessToken);
 
   if (response.status === 401) {
     const refreshToken = localStorage.getItem("refresh");
 
     if (!refreshToken) {
-      localStorage.clear();
-      navigate("/login/");
+      localStorage.removeItem("user");
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      window.location.href = "/login/";
       return response;
     }
 
@@ -35,7 +47,9 @@ const apiFetch = async (url, options = {}) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ refresh: refreshToken }),
+        body: JSON.stringify({
+          refresh: refreshToken,
+        }),
       }
     );
 
@@ -45,16 +59,22 @@ const apiFetch = async (url, options = {}) => {
       accessToken = refreshData.access;
       localStorage.setItem("access", accessToken);
 
+      if (refreshData.refresh) {
+        localStorage.setItem("refresh", refreshData.refresh);
+      }
+
       response = await sendRequest(accessToken);
     } else {
-      localStorage.clear();
-      navigate("/login/");
+      localStorage.removeItem("user");
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      window.location.href = "/login/";
+      return refreshResponse;
     }
   }
 
   return response;
 };
-
 
 function DriverDashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -67,12 +87,13 @@ function DriverDashboard() {
   const [showParcelHistory, setShowParcelHistory] = useState(false);
 
   const [trackingRideId, setTrackingRideId] = useState(null);
+
   const [rides, setRides] = useState([]);
   const [bookingRequests, setBookingRequests] = useState([]);
   const [parcelRequests, setParcelRequests] = useState([]);
   const [parcelHistory, setParcelHistory] = useState([]);
-const [historyLoading, setHistoryLoading] = useState(false);
 
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [requestLoading, setRequestLoading] = useState(false);
   const [parcelLoading, setParcelLoading] = useState(false);
@@ -98,10 +119,11 @@ const [historyLoading, setHistoryLoading] = useState(false);
   };
 
   const [formData, setFormData] = useState(initialFormData);
+
   // Organization ride settings
-const [rideVisibility, setRideVisibility] = useState("public");
-const [myOrganization, setMyOrganization] = useState(null);
-const [organizationLoading, setOrganizationLoading] = useState(false);
+  const [rideVisibility, setRideVisibility] = useState("public");
+  const [myOrganization, setMyOrganization] = useState(null);
+  const [organizationLoading, setOrganizationLoading] = useState(false);
 
   // Logout
   const handleLogout = () => {
@@ -147,18 +169,13 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
   const fetchMyRides = async () => {
     try {
       const response = await apiFetch(
-          `${API}/rides/my-rides/`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        `${API}/rides/my-rides/`
       );
 
       const data = await response.json();
 
       if (response.ok) {
-        setRides(data);
+        setRides(Array.isArray(data) ? data : data.results || []);
       } else {
         setError("Unable to load your rides.");
       }
@@ -167,56 +184,51 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
     }
   };
 
-// Load driver's organization
-const fetchMyOrganization = async () => {
-  setOrganizationLoading(true);
+  // Load driver's organization
+  const fetchMyOrganization = async () => {
+    setOrganizationLoading(true);
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+    try {
+      const response = await apiFetch(
+        `${API}/organizations/my-organization/`
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        const organizations = Array.isArray(data)
+          ? data
+          : data.results || [];
+
+        setMyOrganization(organizations[0] || null);
+      } else {
+        setError("Unable to load your organization.");
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      const organizations = Array.isArray(data)
-        ? data
-        : data.results || [];
-
-      setMyOrganization(organizations[0] || null);
-    } else {
-      setError("Unable to load your organization.");
+    } catch (err) {
+      setError("Unable to connect to the server.");
+    } finally {
+      setOrganizationLoading(false);
     }
-  } catch (err) {
-    setError("Unable to connect to the server.");
-  } finally {
-    setOrganizationLoading(false);
-  }
-};
+  };
+
   // Load booking requests
   const fetchBookingRequests = async () => {
     setRequestLoading(true);
     setError("");
 
     try {
-      const response = await fetch(
-  `${API}/bookings/${bookingId}/status/`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await apiFetch(
+        `${API}/bookings/requests/`
       );
 
       const data = await response.json();
 
       if (response.ok) {
-        setBookingRequests(data);
+        setBookingRequests(
+          Array.isArray(data)
+            ? data
+            : data.results || data.booking_requests || []
+        );
       } else {
         setError("Unable to load booking requests.");
       }
@@ -233,13 +245,8 @@ const fetchMyOrganization = async () => {
     setError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await apiFetch(
+        `${API}/bookings/parcels/driver-requests/`
       );
 
       const data = await response.json();
@@ -268,23 +275,19 @@ const fetchMyOrganization = async () => {
     setError("");
     setMessage("");
 
-    
-
-  try {
-   const response = await fetch(
-    "https://ridesync-backend-p7x5.onrender.com",
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        status: newStatus,
-        ...(rideId !== null && { ride_id: rideId }),
-      }),
-    }
-
+    try {
+      const response = await apiFetch(
+        `${API}/bookings/parcels/${parcelId}/status/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+            ...(rideId !== null && { ride_id: rideId }),
+          }),
+        }
       );
 
       const data = await response.json();
@@ -309,73 +312,69 @@ const fetchMyOrganization = async () => {
     }
   };
 
+  // Load driver's parcel history
+  const fetchParcelHistory = async () => {
+    setHistoryLoading(true);
+    setError("");
 
-// Load driver's parcel history
-const fetchParcelHistory = async () => {
-  setHistoryLoading(true);
-  setError("");
+    try {
+      const response = await apiFetch(
+        `${API}/bookings/parcels/driver-history/`
+      );
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const data = await response.json();
+
+      if (response.ok) {
+        setParcelHistory(data.parcel_history || []);
+      } else {
+        setError(data.detail || "Unable to load parcel history.");
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setParcelHistory(data.parcel_history || []);
-    } else {
-      setError(data.detail || "Unable to load parcel history.");
+    } catch (err) {
+      setError("Unable to connect to the server.");
+    } finally {
+      setHistoryLoading(false);
     }
-  } catch (err) {
-    setError("Unable to connect to the server.");
-  } finally {
-    setHistoryLoading(false);
-  }
-};
+  };
 
-// Update parcel delivery progress
-const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
-  setUpdatingParcel(parcelId);
-  setError("");
-  setMessage("");
+  // Update parcel delivery progress
+  const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
+    setUpdatingParcel(parcelId);
+    setError("");
+    setMessage("");
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          status: newStatus,
-        }),
+    try {
+      const response = await apiFetch(
+        `${API}/bookings/parcels/${parcelId}/status/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage(
+          data.message || "Parcel status updated successfully."
+        );
+
+        await fetchParcelHistory();
+      } else {
+        setError(
+          data.detail || "Unable to update parcel status."
+        );
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setMessage(data.message || "Parcel status updated successfully.");
-      await fetchParcelHistory();
-    } else {
-      setError(data.detail || "Unable to update parcel status.");
+    } catch (err) {
+      setError("Unable to connect to the server.");
+    } finally {
+      setUpdatingParcel(null);
     }
-  } catch (err) {
-    setError("Unable to connect to the server.");
-  } finally {
-    setUpdatingParcel(null);
-  }
-};
-
-
+  };
 
   // Load rides when dashboard opens
   useEffect(() => {
@@ -393,36 +392,35 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+      const response = await apiFetch(
+        `${API}/rides/`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
-      body: JSON.stringify({
-  ...formData,
+          body: JSON.stringify({
+            ...formData,
 
-  ride_visibility: rideVisibility,
+            ride_visibility: rideVisibility,
 
-  organization:
-    rideVisibility === "organization"
-      ? myOrganization?.id
-      : null,
+            organization:
+              rideVisibility === "organization"
+                ? myOrganization?.id
+                : null,
 
-  available_seats: Number(formData.available_seats),
+            available_seats: Number(formData.available_seats),
 
-  total_trip_cost: Number(formData.total_trip_cost),
+            total_trip_cost: Number(formData.total_trip_cost),
 
-  recurring_days: formData.is_recurring
-    ? formData.recurring_days
-    : [],
+            recurring_days: formData.is_recurring
+              ? formData.recurring_days
+              : [],
 
-  recurring_until: formData.is_recurring
-    ? formData.recurring_until
-    : null,
-}),
+            recurring_until: formData.is_recurring
+              ? formData.recurring_until
+              : null,
+          }),
         }
       );
 
@@ -438,7 +436,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
         setShowRequests(false);
         setShowParcelRequests(false);
 
-        fetchMyRides();
+        await fetchMyRides();
       } else {
         setError(
           typeof data === "object"
@@ -470,13 +468,12 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
     setError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+      const response = await apiFetch(
+        `${API}/bookings/${bookingId}/status/`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             status: newStatus,
@@ -489,8 +486,8 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
       if (response.ok) {
         setMessage(`Booking ${newStatus} successfully!`);
 
-        fetchBookingRequests();
-        fetchMyRides();
+        await fetchBookingRequests();
+        await fetchMyRides();
       } else {
         setError(
           Object.entries(data)
@@ -539,20 +536,21 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
             <p>Create a car or bike ride and share your available seats.</p>
 
             <button
-             onClick={() => {
-  const next = !showForm;
-  setShowForm(next);
+              onClick={() => {
+                const next = !showForm;
+                setShowForm(next);
 
-  if (next) {
-    fetchMyOrganization();
-  }
+                if (next) {
+                  fetchMyOrganization();
+                }
 
-  setShowRides(false);
-  setShowRequests(false);
-  setShowParcelRequests(false);
-  setError("");
-  setMessage("");
-}}
+                setShowRides(false);
+                setShowRequests(false);
+                setShowParcelRequests(false);
+                setShowParcelHistory(false);
+                setError("");
+                setMessage("");
+              }}
             >
               {showForm ? "Close Form" : "Post a Ride"}
             </button>
@@ -569,6 +567,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                 setShowForm(false);
                 setShowRequests(false);
                 setShowParcelRequests(false);
+                setShowParcelHistory(false);
                 setError("");
                 setMessage("");
 
@@ -592,6 +591,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                 setShowForm(false);
                 setShowRides(false);
                 setShowParcelRequests(false);
+                setShowParcelHistory(false);
                 setError("");
                 setMessage("");
 
@@ -617,6 +617,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                 setShowForm(false);
                 setShowRides(false);
                 setShowRequests(false);
+                setShowParcelHistory(false);
 
                 setError("");
                 setMessage("");
@@ -631,26 +632,27 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                 : "View Parcel Requests"}
             </button>
           </div>
-          {/* Parcel History */}
-<div className="dashboard-card">
-  <h3>Parcel History</h3>
-  <p>View parcels you have accepted or rejected.</p>
 
-  <button
-    onClick={() => {
-      setShowParcelHistory(true);
-      setShowForm(false);
-      setShowRides(false);
-      setShowRequests(false);
-      setShowParcelRequests(false);
-      setError("");
-      setMessage("");
-      fetchParcelHistory();
-    }}
-  >
-    View Parcel History
-  </button>
-</div>
+          {/* Parcel History */}
+          <div className="dashboard-card">
+            <h3>Parcel History</h3>
+            <p>View parcels you have accepted or rejected.</p>
+
+            <button
+              onClick={() => {
+                setShowParcelHistory(true);
+                setShowForm(false);
+                setShowRides(false);
+                setShowRequests(false);
+                setShowParcelRequests(false);
+                setError("");
+                setMessage("");
+                fetchParcelHistory();
+              }}
+            >
+              View Parcel History
+            </button>
+          </div>
 
           {/* Driver Verification */}
           <div className="dashboard-card">
@@ -668,23 +670,24 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
             </button>
           </div>
         </div>
+
         {/* Organization Dashboard */}
-<div className="dashboard-card">
-  <h3>Organization Dashboard</h3>
+        <div className="dashboard-card">
+          <h3>Organization Dashboard</h3>
 
-  <p>
-    Register your company or college, manage members,
-    and organize employee or student rides.
-  </p>
+          <p>
+            Register your company or college, manage members,
+            and organize employee or student rides.
+          </p>
 
-  <button
-    onClick={() => {
-      window.location.href = "/organization-dashboard/";
-    }}
-  >
-    Open Organization Dashboard
-  </button>
-</div>
+          <button
+            onClick={() => {
+              window.location.href = "/organization-dashboard/";
+            }}
+          >
+            Open Organization Dashboard
+          </button>
+        </div>
 
         {/* Post Ride Form */}
         {showForm && (
@@ -692,7 +695,6 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
             <h2>Post a New Ride</h2>
 
             <form onSubmit={handleSubmit} className="ride-form">
-
               <label>Choose Vehicle Type</label>
 
               <select
@@ -704,33 +706,34 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                 <option value="car">Car Pooling</option>
                 <option value="bike">Bike Pooling</option>
               </select>
+
               <label>Ride Visibility</label>
 
-<select
-  value={rideVisibility}
-  onChange={(e) => setRideVisibility(e.target.value)}
->
-  <option value="public">Public Ride</option>
-  <option value="organization">Organization Only</option>
-</select>
+              <select
+                value={rideVisibility}
+                onChange={(e) => setRideVisibility(e.target.value)}
+              >
+                <option value="public">Public Ride</option>
+                <option value="organization">Organization Only</option>
+              </select>
 
-{rideVisibility === "organization" && (
-  <div>
-    <label>Select Organization</label>
+              {rideVisibility === "organization" && (
+                <div>
+                  <label>Select Organization</label>
 
-    {organizationLoading ? (
-      <p>Loading organization...</p>
-    ) : myOrganization ? (
-      <select value={myOrganization.id} disabled>
-        <option value={myOrganization.id}>
-          {myOrganization.name}
-        </option>
-      </select>
-    ) : (
-      <p>You do not manage an organization.</p>
-    )}
-  </div>
-)}
+                  {organizationLoading ? (
+                    <p>Loading organization...</p>
+                  ) : myOrganization ? (
+                    <select value={myOrganization.id} disabled>
+                      <option value={myOrganization.id}>
+                        {myOrganization.name}
+                      </option>
+                    </select>
+                  ) : (
+                    <p>You do not manage an organization.</p>
+                  )}
+                </div>
+              )}
 
               <label>Pickup Location</label>
               <input
@@ -884,19 +887,20 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                         ? "Bike Pooling"
                         : "Car Pooling"}
                     </p>
-                    <p>
-  <strong>Ride Visibility:</strong>{" "}
-  {ride.ride_visibility === "organization"
-    ? "Organization Only"
-    : "Public Ride"}
-</p>
 
-{ride.ride_visibility === "organization" && (
-  <p>
-    <strong>Organization:</strong>{" "}
-    {ride.organization_name || "Organization"}
-  </p>
-)}
+                    <p>
+                      <strong>Ride Visibility:</strong>{" "}
+                      {ride.ride_visibility === "organization"
+                        ? "Organization Only"
+                        : "Public Ride"}
+                    </p>
+
+                    {ride.ride_visibility === "organization" && (
+                      <p>
+                        <strong>Organization:</strong>{" "}
+                        {ride.organization_name || "Organization"}
+                      </p>
+                    )}
 
                     <p><strong>Date:</strong> {ride.ride_date}</p>
                     <p><strong>Time:</strong> {ride.departure_time}</p>
@@ -910,24 +914,24 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                     )}
 
                     <button
-  onClick={() =>
-    setTrackingRideId(
-      trackingRideId === ride.id ? null : ride.id
-    )
-  }
->
-  {trackingRideId === ride.id
-    ? "Close Tracking"
-    : "Live Ride Tracking"}
-</button>
+                      onClick={() =>
+                        setTrackingRideId(
+                          trackingRideId === ride.id ? null : ride.id
+                        )
+                      }
+                    >
+                      {trackingRideId === ride.id
+                        ? "Close Tracking"
+                        : "Live Ride Tracking"}
+                    </button>
 
-{trackingRideId === ride.id && (
-  <LiveRideTracking
-    rideId={ride.id}
-    token={token}
-    mode="driver"
-  />
-)}
+                    {trackingRideId === ride.id && (
+                      <LiveRideTracking
+                        rideId={ride.id}
+                        token={localStorage.getItem("access")}
+                        mode="driver"
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -1028,25 +1032,11 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                   >
                     <h3>Parcel #{parcel.parcel_id}</h3>
 
-                    <p>
-                      <strong>Sender:</strong> {parcel.sender_name}
-                    </p>
-
-                    <p>
-                      <strong>Parcel Pickup:</strong> {parcel.pickup_location}
-                    </p>
-
-                    <p>
-                      <strong>Parcel Destination:</strong> {parcel.destination}
-                    </p>
-
-                    <p>
-                      <strong>Description:</strong> {parcel.parcel_description}
-                    </p>
-
-                    <p>
-                      <strong>Weight:</strong> {parcel.parcel_weight} kg
-                    </p>
+                    <p><strong>Sender:</strong> {parcel.sender_name}</p>
+                    <p><strong>Parcel Pickup:</strong> {parcel.pickup_location}</p>
+                    <p><strong>Parcel Destination:</strong> {parcel.destination}</p>
+                    <p><strong>Description:</strong> {parcel.parcel_description}</p>
+                    <p><strong>Weight:</strong> {parcel.parcel_weight} kg</p>
 
                     <p>
                       <strong>Delivery Date:</strong>{" "}
@@ -1058,9 +1048,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
                       {parcel.ride_destination}
                     </p>
 
-                    <p>
-                      <strong>Departure:</strong> {parcel.departure_time}
-                    </p>
+                    <p><strong>Departure:</strong> {parcel.departure_time}</p>
 
                     <p>
                       <strong>Pickup Distance:</strong>{" "}
@@ -1115,134 +1103,112 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
           </div>
         )}
 
+        {/* Driver Parcel History */}
+        {showParcelHistory && (
+          <div className="my-rides-section">
+            <h2>My Parcel History</h2>
 
-{/* Driver Parcel History */}
-{showParcelHistory && (
-  <div className="my-rides-section">
-    <h2>My Parcel History</h2>
+            {historyLoading && <p>Loading parcel history...</p>}
 
-    {historyLoading && <p>Loading parcel history...</p>}
-
-    {!historyLoading && parcelHistory.length === 0 && (
-      <p>No parcel history available yet.</p>
-    )}
-
-    {!historyLoading && parcelHistory.length > 0 && (
-      <div className="my-rides-list">
-        {parcelHistory.map((parcel) => (
-          <div className="my-ride-card" key={parcel.id}>
-            <h3>Parcel #{parcel.id}</h3>
-
-            <p>
-              <strong>Sender:</strong> {parcel.sender_name}
-            </p>
-
-            <p>
-              <strong>Pickup:</strong> {parcel.pickup_location}
-            </p>
-
-            <p>
-              <strong>Destination:</strong> {parcel.destination}
-            </p>
-
-            <p>
-              <strong>Description:</strong> {parcel.parcel_description}
-            </p>
-
-            <p>
-              <strong>Weight:</strong> {parcel.parcel_weight} kg
-            </p>
-
-            <p>
-              <strong>Delivery Date:</strong>{" "}
-              {parcel.preferred_delivery_date}
-            </p>
-
-            <p>
-              <strong>Your Action:</strong>{" "}
-              <span className={`booking-status ${parcel.driver_action}`}>
-                {parcel.driver_action.toUpperCase()}
-              </span>
-            </p>
-
-            <p>
-              <strong>Parcel Status:</strong>{" "}
-              <span className={`booking-status ${parcel.status}`}>
-                {parcel.status.toUpperCase()}
-              </span>
-            </p>
-
-            <p>
-              <strong>Delivery Cost:</strong>{" "}
-              ₹{parcel.delivery_cost ?? "Not assigned"}
-            </p>
-
-            {parcel.matched_ride && (
-              <p>
-                <strong>Matched Ride ID:</strong> {parcel.matched_ride}
-              </p>
+            {!historyLoading && parcelHistory.length === 0 && (
+              <p>No parcel history available yet.</p>
             )}
 
-{/* Parcel Delivery Progress Buttons */}
+            {!historyLoading && parcelHistory.length > 0 && (
+              <div className="my-rides-list">
+                {parcelHistory.map((parcel) => (
+                  <div className="my-ride-card" key={parcel.id}>
+                    <h3>Parcel #{parcel.id}</h3>
 
-{parcel.status === "accepted" && (
-  <button
-    onClick={() =>
-      handleParcelDeliveryStatus(parcel.id, "picked_up")
-    }
-    disabled={updatingParcel === parcel.id}
-  >
-    {updatingParcel === parcel.id
-      ? "Updating..."
-      : "Mark as Picked Up"}
-  </button>
-)}
+                    <p><strong>Sender:</strong> {parcel.sender_name}</p>
+                    <p><strong>Pickup:</strong> {parcel.pickup_location}</p>
+                    <p><strong>Destination:</strong> {parcel.destination}</p>
+                    <p><strong>Description:</strong> {parcel.parcel_description}</p>
+                    <p><strong>Weight:</strong> {parcel.parcel_weight} kg</p>
 
-{parcel.status === "picked_up" && (
-  <button
-    onClick={() =>
-      handleParcelDeliveryStatus(parcel.id, "in_transit")
-    }
-    disabled={updatingParcel === parcel.id}
-  >
-    {updatingParcel === parcel.id
-      ? "Updating..."
-      : "Mark as In Transit"}
-  </button>
-)}
+                    <p>
+                      <strong>Delivery Date:</strong>{" "}
+                      {parcel.preferred_delivery_date}
+                    </p>
 
-{parcel.status === "in_transit" && (
-  <button
-    onClick={() =>
-      handleParcelDeliveryStatus(parcel.id, "delivered")
-    }
-    disabled={updatingParcel === parcel.id}
-  >
-    {updatingParcel === parcel.id
-      ? "Updating..."
-      : "Mark as Delivered"}
-  </button>
-)}
+                    <p>
+                      <strong>Your Action:</strong>{" "}
+                      <span className={`booking-status ${parcel.driver_action}`}>
+                        {parcel.driver_action.toUpperCase()}
+                      </span>
+                    </p>
 
-{parcel.status === "delivered" && (
-  <p>
-    <strong>Delivery:</strong> Completed successfully!
-  </p>
-)}
+                    <p>
+                      <strong>Parcel Status:</strong>{" "}
+                      <span className={`booking-status ${parcel.status}`}>
+                        {parcel.status.toUpperCase()}
+                      </span>
+                    </p>
 
+                    <p>
+                      <strong>Delivery Cost:</strong>{" "}
+                      ₹{parcel.delivery_cost ?? "Not assigned"}
+                    </p>
+
+                    {parcel.matched_ride && (
+                      <p>
+                        <strong>Matched Ride ID:</strong> {parcel.matched_ride}
+                      </p>
+                    )}
+
+                    {parcel.status === "accepted" && (
+                      <button
+                        onClick={() =>
+                          handleParcelDeliveryStatus(parcel.id, "picked_up")
+                        }
+                        disabled={updatingParcel === parcel.id}
+                      >
+                        {updatingParcel === parcel.id
+                          ? "Updating..."
+                          : "Mark as Picked Up"}
+                      </button>
+                    )}
+
+                    {parcel.status === "picked_up" && (
+                      <button
+                        onClick={() =>
+                          handleParcelDeliveryStatus(parcel.id, "in_transit")
+                        }
+                        disabled={updatingParcel === parcel.id}
+                      >
+                        {updatingParcel === parcel.id
+                          ? "Updating..."
+                          : "Mark as In Transit"}
+                      </button>
+                    )}
+
+                    {parcel.status === "in_transit" && (
+                      <button
+                        onClick={() =>
+                          handleParcelDeliveryStatus(parcel.id, "delivered")
+                        }
+                        disabled={updatingParcel === parcel.id}
+                      >
+                        {updatingParcel === parcel.id
+                          ? "Updating..."
+                          : "Mark as Delivered"}
+                      </button>
+                    )}
+
+                    {parcel.status === "delivered" && (
+                      <p>
+                        <strong>Delivery:</strong> Completed successfully!
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        ))}
-      </div>
-    )}
-  </div>
-)}
-
-
+        )}
       </main>
     </div>
   );
 }
 
 export default DriverDashboard;
-
-
