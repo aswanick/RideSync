@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import LiveRideTracking from "./LiveRideTracking";
 
+const API = import.meta.env.VITE_API_URL;
+
 function PassengerDashboard() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const token = localStorage.getItem("access");
@@ -51,8 +53,7 @@ function PassengerDashboard() {
   const [contactMessage, setContactMessage] = useState("");
   const [contactError, setContactError] = useState("");
 
-
-    // Parcel Delivery
+  // Parcel Delivery
   const [showParcel, setShowParcel] = useState(false);
   const [parcelData, setParcelData] = useState({
     pickup_location: "",
@@ -69,19 +70,19 @@ function PassengerDashboard() {
   const [parcelRecommendations, setParcelRecommendations] = useState([]);
 
   // My Parcel History
-const [showParcelHistory, setShowParcelHistory] = useState(false);
-const [parcelHistory, setParcelHistory] = useState([]);
-const [parcelHistoryLoading, setParcelHistoryLoading] = useState(false);
-const [parcelHistoryError, setParcelHistoryError] = useState("");
+  const [showParcelHistory, setShowParcelHistory] = useState(false);
+  const [parcelHistory, setParcelHistory] = useState([]);
+  const [parcelHistoryLoading, setParcelHistoryLoading] = useState(false);
+  const [parcelHistoryError, setParcelHistoryError] = useState("");
 
-// Organization
-const [showOrganizations, setShowOrganizations] = useState(false);
-const [organizations, setOrganizations] = useState([]);
-const [myMemberships, setMyMemberships] = useState([]);
-const [organizationLoading, setOrganizationLoading] = useState(false);
-const [membershipLoading, setMembershipLoading] = useState(null);
-const [organizationMessage, setOrganizationMessage] = useState("");
-const [organizationError, setOrganizationError] = useState("");
+  // Organization
+  const [showOrganizations, setShowOrganizations] = useState(false);
+  const [organizations, setOrganizations] = useState([]);
+  const [myMemberships, setMyMemberships] = useState([]);
+  const [organizationLoading, setOrganizationLoading] = useState(false);
+  const [membershipLoading, setMembershipLoading] = useState(null);
+  const [organizationMessage, setOrganizationMessage] = useState("");
+  const [organizationError, setOrganizationError] = useState("");
 
   // Logout
   const handleLogout = () => {
@@ -97,14 +98,11 @@ const [organizationError, setOrganizationError] = useState("");
     setError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/api/rides/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -147,13 +145,12 @@ const [organizationError, setOrganizationError] = useState("");
         vehicle_type: vehicleType,
       });
 
-      // Preferred time is optional
       if (preferredTime) {
         params.append("preferred_time", preferredTime);
       }
 
       const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
+        `${API}/api/rides/match/?${params.toString()}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -181,14 +178,11 @@ const [organizationError, setOrganizationError] = useState("");
     setBookingError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/api/bookings/my-bookings/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -210,14 +204,11 @@ const [organizationError, setOrganizationError] = useState("");
     setSosHistoryError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/api/safety/my-alerts/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -241,14 +232,11 @@ const [organizationError, setOrganizationError] = useState("");
     setContactError("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`${API}/api/safety/contacts/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
@@ -281,21 +269,18 @@ const [organizationError, setOrganizationError] = useState("");
     }
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            name: contactName,
-            phone: contactPhone,
-            relationship: contactRelationship,
-          }),
-        }
-      );
+      const response = await fetch(`${API}/api/safety/contacts/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: contactName,
+          phone: contactPhone,
+          relationship: contactRelationship,
+        }),
+      });
 
       const data = await response.json();
 
@@ -313,7 +298,6 @@ const [organizationError, setOrganizationError] = useState("");
     }
   };
 
-
   // Create Parcel Request
   const handleCreateParcel = async (e) => {
     e.preventDefault();
@@ -326,7 +310,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+        `${API}/api/bookings/parcels/create/`,
         {
           method: "POST",
           headers: {
@@ -345,13 +329,13 @@ const [organizationError, setOrganizationError] = useState("");
 
         // Get recommended drivers
         const recommendationResponse = await fetch(
-  "https://ridesync-backend-p7x5.onrender.com",
-  {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-);
+          `${API}/api/bookings/parcels/${data.id}/recommendations/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         const recommendationData = await recommendationResponse.json();
 
@@ -362,7 +346,7 @@ const [organizationError, setOrganizationError] = useState("");
         } else {
           setParcelError(
             recommendationData.detail ||
-            "Parcel created, but recommendations could not be loaded."
+              "Parcel created, but recommendations could not be loaded."
           );
         }
 
@@ -382,141 +366,141 @@ const [organizationError, setOrganizationError] = useState("");
       setParcelLoading(false);
     }
   };
+
   // Fetch My Parcel History
-const fetchParcelHistory = async () => {
-  setParcelHistoryLoading(true);
-  setParcelHistoryError("");
+  const fetchParcelHistory = async () => {
+    setParcelHistoryLoading(true);
+    setParcelHistoryError("");
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+    try {
+      const response = await fetch(
+        `${API}/api/bookings/parcels/my-parcels/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setParcelHistory(
+          Array.isArray(data) ? data : data.results || []
+        );
+      } else {
+        setParcelHistoryError(
+          data.detail || "Unable to load parcel history."
+        );
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setParcelHistory(
-        Array.isArray(data) ? data : data.results || []
-      );
-    } else {
-      setParcelHistoryError(
-        data.detail || "Unable to load parcel history."
-      );
+    } catch (err) {
+      setParcelHistoryError("Unable to connect to the server.");
+    } finally {
+      setParcelHistoryLoading(false);
     }
-  } catch (err) {
-    setParcelHistoryError("Unable to connect to the server.");
-  } finally {
-    setParcelHistoryLoading(false);
-  }
-};
+  };
 
-// Fetch verified organizations
-const fetchOrganizations = async () => {
-  setOrganizationLoading(true);
-  setOrganizationError("");
+  // Fetch verified organizations
+  const fetchOrganizations = async () => {
+    setOrganizationLoading(true);
+    setOrganizationError("");
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+    try {
+      const response = await fetch(
+        `${API}/api/organizations/available/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setOrganizations(
+          Array.isArray(data) ? data : data.results || []
+        );
+      } else {
+        setOrganizationError(
+          data.detail || "Unable to load organizations."
+        );
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setOrganizations(
-        Array.isArray(data) ? data : data.results || []
-      );
-    } else {
-      setOrganizationError(
-        data.detail || "Unable to load organizations."
-      );
+    } catch (err) {
+      setOrganizationError("Unable to connect to the server.");
+    } finally {
+      setOrganizationLoading(false);
     }
-  } catch (err) {
-    setOrganizationError("Unable to connect to the server.");
-  } finally {
-    setOrganizationLoading(false);
-  }
-};
+  };
 
-// Fetch my organization membership requests
-const fetchMyMemberships = async () => {
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+  // Fetch my organization membership requests
+  const fetchMyMemberships = async () => {
+    try {
+      const response = await fetch(
+        `${API}/api/organizations/my-memberships/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMyMemberships(
+          Array.isArray(data) ? data : data.results || []
+        );
+      } else {
+        setOrganizationError(
+          data.detail || "Unable to load membership status."
+        );
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setMyMemberships(
-        Array.isArray(data) ? data : data.results || []
-      );
-    } else {
-      setOrganizationError(
-        data.detail || "Unable to load membership status."
-      );
+    } catch (err) {
+      setOrganizationError("Unable to connect to the server.");
     }
-  } catch (err) {
-    setOrganizationError("Unable to connect to the server.");
-  }
-};
+  };
 
-// Request to join an organization
-const handleJoinOrganization = async (organizationId) => {
-  setMembershipLoading(organizationId);
-  setOrganizationMessage("");
-  setOrganizationError("");
+  // Request to join an organization
+  const handleJoinOrganization = async (organizationId) => {
+    setMembershipLoading(organizationId);
+    setOrganizationMessage("");
+    setOrganizationError("");
 
-  try {
-    const response = await fetch(
-      "https://ridesync-backend-p7x5.onrender.com",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          organization: organizationId,
-        }),
+    try {
+      const response = await fetch(
+        `${API}/api/organizations/join/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            organization: organizationId,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setOrganizationMessage(
+          "Membership request submitted successfully!"
+        );
+
+        await fetchMyMemberships();
+      } else {
+        setOrganizationError(
+          data.detail || JSON.stringify(data)
+        );
       }
-    );
-
-    const data = await response.json();
-
-    if (response.ok) {
-      setOrganizationMessage(
-        "Membership request submitted successfully!"
-      );
-
-      await fetchMyMemberships();
-    } else {
-      setOrganizationError(
-        data.detail || JSON.stringify(data)
-      );
+    } catch (err) {
+      setOrganizationError("Unable to connect to the server.");
+    } finally {
+      setMembershipLoading(null);
     }
-  } catch (err) {
-    setOrganizationError("Unable to connect to the server.");
-  } finally {
-    setMembershipLoading(null);
-  }
-};
-
+  };
 
   // Delete Emergency Contact
   const handleDeleteContact = async (contactId) => {
@@ -528,7 +512,7 @@ const handleJoinOrganization = async (organizationId) => {
 
     try {
       const response = await fetch(
-        ``,
+        `${API}/api/safety/contacts/${contactId}/`,
         {
           method: "DELETE",
           headers: {
@@ -556,28 +540,30 @@ const handleJoinOrganization = async (organizationId) => {
       setError("Please login again to view available rides.");
     }
   }, []);
+
   // Automatically refresh parcel history every 5 seconds
-useEffect(() => {
-  if (!showParcelHistory) return;
+  useEffect(() => {
+    if (!showParcelHistory) return;
 
-  const interval = setInterval(() => {
-    fetchParcelHistory();
-  }, 5000);
+    const interval = setInterval(() => {
+      fetchParcelHistory();
+    }, 5000);
 
-  return () => clearInterval(interval);
-}, [showParcelHistory]);
+    return () => clearInterval(interval);
+  }, [showParcelHistory]);
 
   // Filter rides by selected vehicle type
   const filteredRides = rides.filter(
     (ride) => ride.vehicle_type === vehicleType
   );
-  const publicRides = filteredRides.filter(
-  (ride) => ride.ride_visibility === "public"
-);
 
-const organizationRides = filteredRides.filter(
-  (ride) => ride.ride_visibility === "organization"
-);
+  const publicRides = filteredRides.filter(
+    (ride) => ride.ride_visibility === "public"
+  );
+
+  const organizationRides = filteredRides.filter(
+    (ride) => ride.ride_visibility === "organization"
+  );
 
   // Book a ride
   const handleBookRide = async (ride) => {
@@ -594,7 +580,7 @@ const organizationRides = filteredRides.filter(
 
     try {
       const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
+        `${API}/api/bookings/create/`,
         {
           method: "POST",
           headers: {
@@ -629,8 +615,8 @@ const organizationRides = filteredRides.filter(
                 Array.isArray(value)
                   ? value.join(", ")
                   : typeof value === "object"
-                  ? JSON.stringify(value)
-                  : value
+                    ? JSON.stringify(value)
+                    : value
               }`
             )
             .join(" | ")
@@ -655,17 +641,19 @@ const organizationRides = filteredRides.filter(
     setBookingMessage("");
 
     try {
-  const response = await fetch(
-    "https://ridesync-backend-p7x5.onrender.com",
-    {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-      const data = await response.json();
+      const response = await fetch(
+        `${API}/api/bookings/${bookingId}/cancel/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data =
+        response.status === 204 ? {} : await response.json();
 
       if (response.ok) {
         setBookingMessage(
@@ -681,8 +669,8 @@ const organizationRides = filteredRides.filter(
                 Array.isArray(value)
                   ? value.join(", ")
                   : typeof value === "object"
-                  ? JSON.stringify(value)
-                  : value
+                    ? JSON.stringify(value)
+                    : value
               }`
             )
             .join(" | ")
@@ -705,19 +693,16 @@ const organizationRides = filteredRides.filter(
     setSosMessage("");
 
     try {
-      const response = await fetch(
-        "https://ridesync-backend-p7x5.onrender.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            message: "Emergency assistance required.",
-          }),
-        }
-      );
+      const response = await fetch(`${API}/api/safety/sos/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          message: "Emergency assistance required.",
+        }),
+      });
 
       const data = await response.json();
 
@@ -737,7 +722,6 @@ const organizationRides = filteredRides.filter(
 
   return (
     <div className="dashboard-page">
-
       {/* Navbar */}
       <nav className="dashboard-nav">
         <h2>RideSync</h2>
@@ -745,7 +729,6 @@ const organizationRides = filteredRides.filter(
       </nav>
 
       <main className="dashboard-content">
-
         {/* Welcome */}
         <h1>
           Welcome, {user.first_name || user.username || "Passenger"}!
@@ -755,7 +738,6 @@ const organizationRides = filteredRides.filter(
 
         {/* Dashboard Cards */}
         <div className="dashboard-cards">
-
           <div className="dashboard-card">
             <h3>Car & Bike Pooling</h3>
             <p>Find rides that match your route and travel date.</p>
@@ -814,7 +796,9 @@ const organizationRides = filteredRides.filter(
 
           <div className="dashboard-card sos-card">
             <h3>Emergency SOS</h3>
-            <p>Send an emergency alert if you need immediate assistance.</p>
+            <p>
+              Send an emergency alert if you need immediate assistance.
+            </p>
 
             <button
               className="sos-button"
@@ -831,7 +815,9 @@ const organizationRides = filteredRides.filter(
 
           <div className="dashboard-card">
             <h3>SOS Alert History</h3>
-            <p>View your previous emergency alerts and their status.</p>
+            <p>
+              View your previous emergency alerts and their status.
+            </p>
 
             <button
               onClick={() => {
@@ -865,235 +851,245 @@ const organizationRides = filteredRides.filter(
             </button>
           </div>
 
-<div className="dashboard-card">
-  <h3>📦 Send Parcel</h3>
-  <p>Send parcels through verified drivers travelling on your route.</p>
+          <div className="dashboard-card">
+            <h3>📦 Send Parcel</h3>
+            <p>
+              Send parcels through verified drivers travelling on your
+              route.
+            </p>
 
-  <button
-    onClick={() => {
-      setShowParcel(true);
-      setShowRides(false);
-      setShowBookings(false);
-      setShowSOSHistory(false);
-      setShowContacts(false);
-      setParcelMessage("");
-      setParcelError("");
-      setCreatedParcel(null);
-      setParcelRecommendations([]);
-    }}
-  >
-    Send a Parcel
-  </button>
-</div>
-<div className="dashboard-card">
-  <h3>📋 My Parcel History</h3>
-  <p>Track your parcel requests and delivery status.</p>
+            <button
+              onClick={() => {
+                setShowParcel(true);
+                setShowRides(false);
+                setShowBookings(false);
+                setShowSOSHistory(false);
+                setShowContacts(false);
+                setParcelMessage("");
+                setParcelError("");
+                setCreatedParcel(null);
+                setParcelRecommendations([]);
+              }}
+            >
+              Send a Parcel
+            </button>
+          </div>
 
-  <button
-    onClick={() => {
-      setShowParcelHistory(true);
-      setShowParcel(false);
-      setShowRides(false);
-      setShowBookings(false);
-      setShowSOSHistory(false);
-      setShowContacts(false);
-      fetchParcelHistory();
-    }}
-  >
-    View Parcel History
-  </button>
-</div>
+          <div className="dashboard-card">
+            <h3>📋 My Parcel History</h3>
+            <p>Track your parcel requests and delivery status.</p>
 
-<div className="dashboard-card">
-  <h3>🏢 Organizations</h3>
-  <p>Explore verified colleges and companies and request membership.</p>
+            <button
+              onClick={() => {
+                setShowParcelHistory(true);
+                setShowParcel(false);
+                setShowRides(false);
+                setShowBookings(false);
+                setShowSOSHistory(false);
+                setShowContacts(false);
+                fetchParcelHistory();
+              }}
+            >
+              View Parcel History
+            </button>
+          </div>
 
-  <button
-    onClick={() => {
-      setShowOrganizations(true);
-      setShowRides(false);
-      setShowBookings(false);
-      setShowSOSHistory(false);
-      setShowContacts(false);
-      setShowParcel(false);
-      setShowParcelHistory(false);
+          <div className="dashboard-card">
+            <h3>🏢 Organizations</h3>
+            <p>
+              Explore verified colleges and companies and request
+              membership.
+            </p>
 
-      setOrganizationMessage("");
-      setOrganizationError("");
+            <button
+              onClick={() => {
+                setShowOrganizations(true);
+                setShowRides(false);
+                setShowBookings(false);
+                setShowSOSHistory(false);
+                setShowContacts(false);
+                setShowParcel(false);
+                setShowParcelHistory(false);
 
-      fetchOrganizations();
-      fetchMyMemberships();
-    }}
-  >
-    Explore Organizations
-  </button>
-</div>
+                setOrganizationMessage("");
+                setOrganizationError("");
 
-
+                fetchOrganizations();
+                fetchMyMemberships();
+              }}
+            >
+              Explore Organizations
+            </button>
+          </div>
         </div>
 
-{/* SEND PARCEL */}
-{showParcel && (
-  <div className="my-rides-section">
+        {/* SEND PARCEL */}
+        {showParcel && (
+          <div className="my-rides-section">
+            <h2>📦 Send a Parcel</h2>
 
-    <h2>📦 Send a Parcel</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setShowParcel(false);
+                setParcelMessage("");
+                setParcelError("");
+                setCreatedParcel(null);
+                setParcelRecommendations([]);
+              }}
+            >
+              Back to Dashboard
+            </button>
 
-    <button
-      type="button"
-      onClick={() => {
-        setShowParcel(false);
-        setParcelMessage("");
-        setParcelError("");
-        setCreatedParcel(null);
-        setParcelRecommendations([]);
-      }}
-    >
-      Back to Dashboard
-    </button>
+            <form
+              className="ride-search"
+              onSubmit={handleCreateParcel}
+            >
+              <input
+                type="text"
+                placeholder="Pickup Location"
+                value={parcelData.pickup_location}
+                onChange={(e) =>
+                  setParcelData({
+                    ...parcelData,
+                    pickup_location: e.target.value,
+                  })
+                }
+                required
+              />
 
-    <form
-      className="ride-search"
-      onSubmit={handleCreateParcel}
-    >
+              <input
+                type="text"
+                placeholder="Destination"
+                value={parcelData.destination}
+                onChange={(e) =>
+                  setParcelData({
+                    ...parcelData,
+                    destination: e.target.value,
+                  })
+                }
+                required
+              />
 
-      <input
-        type="text"
-        placeholder="Pickup Location"
-        value={parcelData.pickup_location}
-        onChange={(e) =>
-          setParcelData({
-            ...parcelData,
-            pickup_location: e.target.value,
-          })
-        }
-        required
-      />
+              <input
+                type="date"
+                min={new Date().toISOString().split("T")[0]}
+                value={parcelData.preferred_delivery_date}
+                onChange={(e) =>
+                  setParcelData({
+                    ...parcelData,
+                    preferred_delivery_date: e.target.value,
+                  })
+                }
+                required
+              />
 
-      <input
-        type="text"
-        placeholder="Destination"
-        value={parcelData.destination}
-        onChange={(e) =>
-          setParcelData({
-            ...parcelData,
-            destination: e.target.value,
-          })
-        }
-        required
-      />
+              <input
+                type="number"
+                placeholder="Parcel Weight (kg)"
+                min="0.01"
+                step="0.01"
+                value={parcelData.parcel_weight}
+                onChange={(e) =>
+                  setParcelData({
+                    ...parcelData,
+                    parcel_weight: e.target.value,
+                  })
+                }
+                required
+              />
 
-      <input
-        type="date"
-        min={new Date().toISOString().split("T")[0]}
-        value={parcelData.preferred_delivery_date}
-        onChange={(e) =>
-          setParcelData({
-            ...parcelData,
-            preferred_delivery_date: e.target.value,
-          })
-        }
-        required
-      />
+              <textarea
+                placeholder="Parcel Description"
+                value={parcelData.parcel_description}
+                onChange={(e) =>
+                  setParcelData({
+                    ...parcelData,
+                    parcel_description: e.target.value,
+                  })
+                }
+                required
+              />
 
-      <input
-        type="number"
-        placeholder="Parcel Weight (kg)"
-        min="0.01"
-        step="0.01"
-        value={parcelData.parcel_weight}
-        onChange={(e) =>
-          setParcelData({
-            ...parcelData,
-            parcel_weight: e.target.value,
-          })
-        }
-        required
-      />
+              <button type="submit" disabled={parcelLoading}>
+                {parcelLoading
+                  ? "Submitting..."
+                  : "Find Parcel Drivers"}
+              </button>
+            </form>
 
-      <textarea
-        placeholder="Parcel Description"
-        value={parcelData.parcel_description}
-        onChange={(e) =>
-          setParcelData({
-            ...parcelData,
-            parcel_description: e.target.value,
-          })
-        }
-        required
-      />
+            {parcelMessage && (
+              <p className="login-success">{parcelMessage}</p>
+            )}
 
-      <button type="submit" disabled={parcelLoading}>
-        {parcelLoading ? "Submitting..." : "Find Parcel Drivers"}
-      </button>
+            {parcelError && (
+              <p className="login-error">{parcelError}</p>
+            )}
 
-    </form>
+            {createdParcel && (
+              <div className="my-rides-list">
+                <h3>Parcel Request #{createdParcel.id}</h3>
 
-    {parcelMessage && (
-      <p className="login-success">{parcelMessage}</p>
-    )}
+                <p>
+                  <strong>Estimated Delivery Cost:</strong>{" "}
+                  ₹{createdParcel.delivery_cost}
+                </p>
 
-    {parcelError && (
-      <p className="login-error">{parcelError}</p>
-    )}
+                <h3>Recommended Drivers</h3>
 
-    {createdParcel && (
-      <div className="my-rides-list">
+                {parcelRecommendations.length === 0 ? (
+                  <p>
+                    No suitable verified drivers found for this route
+                    and date.
+                  </p>
+                ) : (
+                  parcelRecommendations.map((driver) => (
+                    <div
+                      className="my-ride-card"
+                      key={driver.ride_id}
+                    >
+                      <h3>
+                        {driver.pickup_location} → {driver.destination}
+                      </h3>
 
-        <h3>Parcel Request #{createdParcel.id}</h3>
+                      <p>
+                        <strong>Driver:</strong> {driver.driver_name}
+                      </p>
 
-        <p>
-          <strong>Estimated Delivery Cost:</strong>{" "}
-          ₹{createdParcel.delivery_cost}
-        </p>
+                      <p>
+                        <strong>Vehicle:</strong> {driver.vehicle_type}
+                      </p>
 
-        <h3>Recommended Drivers</h3>
+                      <p>
+                        <strong>Departure:</strong>{" "}
+                        {driver.departure_time}
+                      </p>
 
-        {parcelRecommendations.length === 0 ? (
-          <p>No suitable verified drivers found for this route and date.</p>
-        ) : (
-          parcelRecommendations.map((driver) => (
-            <div className="my-ride-card" key={driver.ride_id}>
+                      <p>
+                        <strong>Pickup Distance:</strong>{" "}
+                        {driver.pickup_distance_km} km
+                      </p>
 
-              <h3>
-                {driver.pickup_location} → {driver.destination}
-              </h3>
+                      <p>
+                        <strong>Destination Distance:</strong>{" "}
+                        {driver.destination_distance_km} km
+                      </p>
 
-              <p><strong>Driver:</strong> {driver.driver_name}</p>
-
-              <p><strong>Vehicle:</strong> {driver.vehicle_type}</p>
-
-              <p><strong>Departure:</strong> {driver.departure_time}</p>
-
-              <p>
-                <strong>Pickup Distance:</strong>{" "}
-                {driver.pickup_distance_km} km
-              </p>
-
-              <p>
-                <strong>Destination Distance:</strong>{" "}
-                {driver.destination_distance_km} km
-              </p>
-
-              <p>
-                <strong>Estimated Delivery Cost:</strong>{" "}
-                ₹{driver.estimated_delivery_cost}
-              </p>
-
-            </div>
-          ))
+                      <p>
+                        <strong>Estimated Delivery Cost:</strong>{" "}
+                        ₹{driver.estimated_delivery_cost}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         )}
-
-      </div>
-    )}
-
-  </div>
-)}
-
 
         {/* AVAILABLE RIDES */}
         {showRides && (
           <div className="available-rides-section">
-
             <h2>Find Your Ride</h2>
 
             {bookingMessage && (
@@ -1106,7 +1102,6 @@ const organizationRides = filteredRides.filter(
 
             {/* Vehicle Type Selection */}
             <div className="ride-search">
-
               <button
                 type="button"
                 onClick={() => {
@@ -1134,7 +1129,6 @@ const organizationRides = filteredRides.filter(
               >
                 🏍️ Bike Pooling
               </button>
-
             </div>
 
             <h3>
@@ -1144,8 +1138,10 @@ const organizationRides = filteredRides.filter(
             </h3>
 
             {/* Route Search */}
-            <form className="ride-search" onSubmit={handleSearchRides}>
-
+            <form
+              className="ride-search"
+              onSubmit={handleSearchRides}
+            >
               <input
                 type="text"
                 placeholder="Pickup location"
@@ -1158,7 +1154,9 @@ const organizationRides = filteredRides.filter(
                 type="text"
                 placeholder="Destination"
                 value={destinationSearch}
-                onChange={(e) => setDestinationSearch(e.target.value)}
+                onChange={(e) =>
+                  setDestinationSearch(e.target.value)
+                }
                 required
               />
 
@@ -1186,7 +1184,9 @@ const organizationRides = filteredRides.filter(
               />
 
               <button type="submit" disabled={loading}>
-                {loading ? "Finding Recommendations..." : "Find AI Recommended Rides"}
+                {loading
+                  ? "Finding Recommendations..."
+                  : "Find AI Recommended Rides"}
               </button>
 
               <button
@@ -1203,425 +1203,473 @@ const organizationRides = filteredRides.filter(
               >
                 Clear Search
               </button>
-
             </form>
 
-            
-{/* Search Results */}
-<div className="my-rides-list">
+            {/* Search Results */}
+            <div className="my-rides-list">
+              {loading && <p>Finding recommended rides...</p>}
 
-  {loading && <p>Finding recommended rides...</p>}
+              {!loading && error && (
+                <p className="login-error">{error}</p>
+              )}
 
-  {!loading && error && (
-    <p className="login-error">{error}</p>
-  )}
+              {!loading && !error && filteredRides.length === 0 && (
+                <p>
+                  No matching {vehicleType} rides found. Try another
+                  route, date or departure time.
+                </p>
+              )}
 
-  {!loading && !error && filteredRides.length === 0 && (
-    <p>
-      No matching {vehicleType} rides found.
-      Try another route, date or departure time.
-    </p>
-  )}
+              {!loading && !error && filteredRides.length > 0 && (
+                <>
+                  {/* PUBLIC RIDES */}
+                  <h3>🌍 Public Rides ({publicRides.length})</h3>
 
-  {!loading && !error && filteredRides.length > 0 && (
-    <>
-      {/* PUBLIC RIDES */}
-      <h3>
-        🌍 Public Rides ({publicRides.length})
-      </h3>
+                  {publicRides.length === 0 ? (
+                    <p>No public rides found.</p>
+                  ) : (
+                    publicRides.map((ride) => (
+                      <div className="my-ride-card" key={ride.id}>
+                        <h3>
+                          {ride.pickup_location} → {ride.destination}
+                        </h3>
 
-      {publicRides.length === 0 ? (
-        <p>No public rides found.</p>
-      ) : (
-        publicRides.map((ride) => (
-          <div className="my-ride-card" key={ride.id}>
+                        {ride.recommendation_score !== undefined && (
+                          <p>
+                            <strong>Recommendation Match:</strong>{" "}
+                            {ride.recommendation_score}%
+                          </p>
+                        )}
 
-            <h3>
-              {ride.pickup_location} → {ride.destination}
-            </h3>
+                        <p>
+                          <strong>Ride Type:</strong> Public Ride
+                        </p>
 
-            {ride.recommendation_score !== undefined && (
-              <p>
-                <strong>Recommendation Match:</strong>{" "}
-                {ride.recommendation_score}%
-              </p>
-            )}
+                        <p>
+                          <strong>Vehicle:</strong>{" "}
+                          {ride.vehicle_type === "bike"
+                            ? "🏍️ Bike Pooling"
+                            : "🚗 Car Pooling"}
+                        </p>
 
-            <p><strong>Ride Type:</strong> Public Ride</p>
+                        <p>
+                          <strong>Date:</strong> {ride.ride_date}
+                        </p>
+                        <p>
+                          <strong>Departure:</strong>{" "}
+                          {ride.departure_time}
+                        </p>
+                        <p>
+                          <strong>Available Seats:</strong>{" "}
+                          {ride.available_seats}
+                        </p>
+                        <p>
+                          <strong>Total Trip Cost:</strong>{" "}
+                          ₹{ride.total_trip_cost}
+                        </p>
 
-            <p>
-              <strong>Vehicle:</strong>{" "}
-              {ride.vehicle_type === "bike"
-                ? "🏍️ Bike Pooling"
-                : "🚗 Car Pooling"}
-            </p>
+                        <p>
+                          <strong>Description:</strong>{" "}
+                          {ride.description || "No description available"}
+                        </p>
 
-            <p><strong>Date:</strong> {ride.ride_date}</p>
-            <p><strong>Departure:</strong> {ride.departure_time}</p>
-            <p><strong>Available Seats:</strong> {ride.available_seats}</p>
-            <p><strong>Total Trip Cost:</strong> ₹{ride.total_trip_cost}</p>
+                        <label>Select Seats:</label>
 
-            <p>
-              <strong>Description:</strong>{" "}
-              {ride.description || "No description available"}
-            </p>
+                        <input
+                          type="number"
+                          min="1"
+                          max={ride.available_seats}
+                          value={selectedSeats[ride.id] || 1}
+                          onChange={(e) =>
+                            setSelectedSeats({
+                              ...selectedSeats,
+                              [ride.id]: e.target.value,
+                            })
+                          }
+                        />
 
-            <label>Select Seats:</label>
+                        <button
+                          onClick={() => handleBookRide(ride)}
+                          disabled={bookingLoading === ride.id}
+                        >
+                          {bookingLoading === ride.id
+                            ? "Booking..."
+                            : "Book Now"}
+                        </button>
+                      </div>
+                    ))
+                  )}
 
-            <input
-              type="number"
-              min="1"
-              max={ride.available_seats}
-              value={selectedSeats[ride.id] || 1}
-              onChange={(e) =>
-                setSelectedSeats({
-                  ...selectedSeats,
-                  [ride.id]: e.target.value,
-                })
-              }
-            />
+                  {/* ORGANIZATION RIDES */}
+                  <h3>
+                    🏢 My Organization Rides (
+                    {organizationRides.length})
+                  </h3>
 
-            <button
-              onClick={() => handleBookRide(ride)}
-              disabled={bookingLoading === ride.id}
-            >
-              {bookingLoading === ride.id ? "Booking..." : "Book Now"}
-            </button>
+                  {organizationRides.length === 0 ? (
+                    <p>
+                      No organization rides available for your
+                      membership.
+                    </p>
+                  ) : (
+                    organizationRides.map((ride) => (
+                      <div className="my-ride-card" key={ride.id}>
+                        <h3>
+                          {ride.pickup_location} → {ride.destination}
+                        </h3>
 
-          </div>
-        ))
-      )}
+                        {ride.recommendation_score !== undefined && (
+                          <p>
+                            <strong>Recommendation Match:</strong>{" "}
+                            {ride.recommendation_score}%
+                          </p>
+                        )}
 
-      {/* ORGANIZATION RIDES */}
-      <h3>
-        🏢 My Organization Rides ({organizationRides.length})
-      </h3>
+                        <p>
+                          <strong>Ride Type:</strong> Organization Ride
+                        </p>
 
-      {organizationRides.length === 0 ? (
-        <p>No organization rides available for your membership.</p>
-      ) : (
-        organizationRides.map((ride) => (
-          <div className="my-ride-card" key={ride.id}>
+                        <p>
+                          <strong>Vehicle:</strong>{" "}
+                          {ride.vehicle_type === "bike"
+                            ? "🏍️ Bike Pooling"
+                            : "🚗 Car Pooling"}
+                        </p>
 
-            <h3>
-              {ride.pickup_location} → {ride.destination}
-            </h3>
+                        <p>
+                          <strong>Date:</strong> {ride.ride_date}
+                        </p>
+                        <p>
+                          <strong>Departure:</strong>{" "}
+                          {ride.departure_time}
+                        </p>
+                        <p>
+                          <strong>Available Seats:</strong>{" "}
+                          {ride.available_seats}
+                        </p>
+                        <p>
+                          <strong>Total Trip Cost:</strong>{" "}
+                          ₹{ride.total_trip_cost}
+                        </p>
 
-            {ride.recommendation_score !== undefined && (
-              <p>
-                <strong>Recommendation Match:</strong>{" "}
-                {ride.recommendation_score}%
-              </p>
-            )}
+                        <p>
+                          <strong>Description:</strong>{" "}
+                          {ride.description || "No description available"}
+                        </p>
 
-            <p><strong>Ride Type:</strong> Organization Ride</p>
+                        <label>Select Seats:</label>
 
-            <p>
-              <strong>Vehicle:</strong>{" "}
-              {ride.vehicle_type === "bike"
-                ? "🏍️ Bike Pooling"
-                : "🚗 Car Pooling"}
-            </p>
+                        <input
+                          type="number"
+                          min="1"
+                          max={ride.available_seats}
+                          value={selectedSeats[ride.id] || 1}
+                          onChange={(e) =>
+                            setSelectedSeats({
+                              ...selectedSeats,
+                              [ride.id]: e.target.value,
+                            })
+                          }
+                        />
 
-            <p><strong>Date:</strong> {ride.ride_date}</p>
-            <p><strong>Departure:</strong> {ride.departure_time}</p>
-            <p><strong>Available Seats:</strong> {ride.available_seats}</p>
-            <p><strong>Total Trip Cost:</strong> ₹{ride.total_trip_cost}</p>
-
-            <p>
-              <strong>Description:</strong>{" "}
-              {ride.description || "No description available"}
-            </p>
-
-            <label>Select Seats:</label>
-
-            <input
-              type="number"
-              min="1"
-              max={ride.available_seats}
-              value={selectedSeats[ride.id] || 1}
-              onChange={(e) =>
-                setSelectedSeats({
-                  ...selectedSeats,
-                  [ride.id]: e.target.value,
-                })
-              }
-            />
-
-            <button
-              onClick={() => handleBookRide(ride)}
-              disabled={bookingLoading === ride.id}
-            >
-              {bookingLoading === ride.id ? "Booking..." : "Book Now"}
-            </button>
-
-          </div>
-        ))
-      )}
-    </>
-  )}
-
-</div>
-
+                        <button
+                          onClick={() => handleBookRide(ride)}
+                          disabled={bookingLoading === ride.id}
+                        >
+                          {bookingLoading === ride.id
+                            ? "Booking..."
+                            : "Book Now"}
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </>
+              )}
+            </div>
           </div>
         )}
 
         {/* ORGANIZATIONS */}
-{showOrganizations && (
-  <div className="my-rides-section">
+        {showOrganizations && (
+          <div className="my-rides-section">
+            <h2>🏢 Verified Organizations</h2>
 
-    <h2>🏢 Verified Organizations</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setShowOrganizations(false);
+                setOrganizationMessage("");
+                setOrganizationError("");
+              }}
+            >
+              Back to Dashboard
+            </button>
 
-    <button
-      type="button"
-      onClick={() => {
-        setShowOrganizations(false);
-        setOrganizationMessage("");
-        setOrganizationError("");
-      }}
-    >
-      Back to Dashboard
-    </button>
+            {organizationMessage && (
+              <p className="login-success">{organizationMessage}</p>
+            )}
 
-    {organizationMessage && (
-      <p className="login-success">{organizationMessage}</p>
-    )}
+            {organizationError && (
+              <p className="login-error">{organizationError}</p>
+            )}
 
-    {organizationError && (
-      <p className="login-error">{organizationError}</p>
-    )}
+            {organizationLoading && (
+              <p>Loading verified organizations...</p>
+            )}
 
-    {organizationLoading && (
-      <p>Loading verified organizations...</p>
-    )}
-
-    {!organizationLoading && organizations.length === 0 && (
-      <p>No verified organizations are currently available.</p>
-    )}
-
-    {!organizationLoading && organizations.length > 0 && (
-      <div className="my-rides-list">
-
-        {organizations.map((organization) => {
-
-          const membership = myMemberships.find(
-            (item) => item.organization === organization.id
-          );
-
-          return (
-            <div className="my-ride-card" key={organization.id}>
-
-              <h3>{organization.name}</h3>
-
+            {!organizationLoading && organizations.length === 0 && (
               <p>
-                <strong>Type:</strong>{" "}
-                {organization.organization_type === "college"
-                  ? "College"
-                  : "Company"}
+                No verified organizations are currently available.
               </p>
+            )}
 
-              <p>
-                <strong>Address:</strong> {organization.address}
-              </p>
+            {!organizationLoading && organizations.length > 0 && (
+              <div className="my-rides-list">
+                {organizations.map((organization) => {
+                  const membership = myMemberships.find(
+                    (item) =>
+                      item.organization === organization.id
+                  );
 
-              <p>
-                <strong>Email:</strong> {organization.email}
-              </p>
+                  return (
+                    <div
+                      className="my-ride-card"
+                      key={organization.id}
+                    >
+                      <h3>{organization.name}</h3>
 
-              <p>
-                <strong>Phone:</strong> {organization.phone}
-              </p>
+                      <p>
+                        <strong>Type:</strong>{" "}
+                        {organization.organization_type === "college"
+                          ? "College"
+                          : "Company"}
+                      </p>
 
-              <p>
-                <strong>Managed by:</strong> {organization.admin}
-              </p>
+                      <p>
+                        <strong>Address:</strong>{" "}
+                        {organization.address}
+                      </p>
 
-              {membership ? (
-                <p>
-                  <strong>Membership Status:</strong>{" "}
-                  <span className={`booking-status ${membership.status}`}>
-                    {membership.status.toUpperCase()}
-                  </span>
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleJoinOrganization(organization.id)
-                  }
-                  disabled={membershipLoading === organization.id}
-                >
-                  {membershipLoading === organization.id
-                    ? "Requesting..."
-                    : "Request to Join"}
-                </button>
-              )}
+                      <p>
+                        <strong>Email:</strong> {organization.email}
+                      </p>
 
-            </div>
-          );
-        })}
+                      <p>
+                        <strong>Phone:</strong> {organization.phone}
+                      </p>
 
-      </div>
-    )}
+                      <p>
+                        <strong>Managed by:</strong>{" "}
+                        {organization.admin}
+                      </p>
 
-  </div>
-)}
+                      {membership ? (
+                        <p>
+                          <strong>Membership Status:</strong>{" "}
+                          <span
+                            className={`booking-status ${membership.status}`}
+                          >
+                            {membership.status.toUpperCase()}
+                          </span>
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleJoinOrganization(organization.id)
+                          }
+                          disabled={
+                            membershipLoading === organization.id
+                          }
+                        >
+                          {membershipLoading === organization.id
+                            ? "Requesting..."
+                            : "Request to Join"}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* MY PARCEL HISTORY */}
-{showParcelHistory && (
-  <div className="my-rides-section">
+        {showParcelHistory && (
+          <div className="my-rides-section">
+            <h2>📦 My Parcel History</h2>
 
-    <h2>📦 My Parcel History</h2>
+            <button
+              type="button"
+              onClick={() => {
+                setShowParcelHistory(false);
+                setParcelHistoryError("");
+              }}
+            >
+              Back to Dashboard
+            </button>
 
-    <button
-      type="button"
-      onClick={() => {
-        setShowParcelHistory(false);
-        setParcelHistoryError("");
-      }}
-    >
-      Back to Dashboard
-    </button>
+            <button
+              type="button"
+              onClick={fetchParcelHistory}
+              disabled={parcelHistoryLoading}
+            >
+              {parcelHistoryLoading
+                ? "Refreshing..."
+                : "Refresh History"}
+            </button>
 
-    <button
-      type="button"
-      onClick={fetchParcelHistory}
-      disabled={parcelHistoryLoading}
-    >
-      {parcelHistoryLoading ? "Refreshing..." : "Refresh History"}
-    </button>
+            {parcelHistoryLoading && (
+              <p>Loading parcel history...</p>
+            )}
 
-    {parcelHistoryLoading && <p>Loading parcel history...</p>}
+            {parcelHistoryError && (
+              <p className="login-error">{parcelHistoryError}</p>
+            )}
 
-    {parcelHistoryError && (
-      <p className="login-error">{parcelHistoryError}</p>
-    )}
-
-    {!parcelHistoryLoading &&
-      !parcelHistoryError &&
-      parcelHistory.length === 0 && (
-        <p>You have not sent any parcels yet.</p>
-      )}
-
-    {!parcelHistoryLoading &&
-      parcelHistory.length > 0 && (
-        <div className="my-rides-list">
-
-          {parcelHistory.map((parcel) => (
-            <div className="my-ride-card" key={parcel.id}>
-
-              <h3>Parcel #{parcel.id}</h3>
-
-              <p>
-                <strong>Pickup:</strong> {parcel.pickup_location}
-              </p>
-
-              <p>
-                <strong>Destination:</strong> {parcel.destination}
-              </p>
-
-              <p>
-                <strong>Description:</strong> {parcel.parcel_description}
-              </p>
-
-              <p>
-                <strong>Weight:</strong> {parcel.parcel_weight} kg
-              </p>
-
-              <p>
-                <strong>Delivery Date:</strong>{" "}
-                {parcel.preferred_delivery_date || "Not specified"}
-              </p>
-              {parcel.driver_vehicle_model && (
-  <p>
-    <strong>Vehicle:</strong> {parcel.driver_vehicle_model} ({parcel.driver_vehicle_type})
-  </p>
-)}
-
-{parcel.driver_vehicle_number && (
-  <p>
-    <strong>Vehicle Number:</strong> {parcel.driver_vehicle_number}
-  </p>
-)}
-
-              <p>
-                <strong>Driver:</strong>{" "}
-                {parcel.driver_name || "Not assigned yet"}
-              </p>
-
-              <p>
-                <strong>Parcel Status:</strong>{" "}
-                <span className={`booking-status ${parcel.status}`}>
-                  {parcel.status.replace("_", " ").toUpperCase()}
-                </span>
-              </p>
-
-              <p>
-                <strong>Delivery Cost:</strong>{" "}
-                {parcel.delivery_cost
-                  ? `₹${parcel.delivery_cost}`
-                  : "Not confirmed yet"}
-              </p>
-
-              {parcel.matched_ride && (
-                <p>
-                  <strong>Matched Ride ID:</strong> {parcel.matched_ride}
-                </p>
+            {!parcelHistoryLoading &&
+              !parcelHistoryError &&
+              parcelHistory.length === 0 && (
+                <p>You have not sent any parcels yet.</p>
               )}
 
-              {parcel.status === "delivered" && (
-                <p>
-                  <strong>Delivery:</strong> Completed successfully!
-                </p>
+            {!parcelHistoryLoading &&
+              parcelHistory.length > 0 && (
+                <div className="my-rides-list">
+                  {parcelHistory.map((parcel) => (
+                    <div className="my-ride-card" key={parcel.id}>
+                      <h3>Parcel #{parcel.id}</h3>
+
+                      <p>
+                        <strong>Pickup:</strong>{" "}
+                        {parcel.pickup_location}
+                      </p>
+
+                      <p>
+                        <strong>Destination:</strong>{" "}
+                        {parcel.destination}
+                      </p>
+
+                      <p>
+                        <strong>Description:</strong>{" "}
+                        {parcel.parcel_description}
+                      </p>
+
+                      <p>
+                        <strong>Weight:</strong>{" "}
+                        {parcel.parcel_weight} kg
+                      </p>
+
+                      <p>
+                        <strong>Delivery Date:</strong>{" "}
+                        {parcel.preferred_delivery_date ||
+                          "Not specified"}
+                      </p>
+
+                      {parcel.driver_vehicle_model && (
+                        <p>
+                          <strong>Vehicle:</strong>{" "}
+                          {parcel.driver_vehicle_model} (
+                          {parcel.driver_vehicle_type})
+                        </p>
+                      )}
+
+                      {parcel.driver_vehicle_number && (
+                        <p>
+                          <strong>Vehicle Number:</strong>{" "}
+                          {parcel.driver_vehicle_number}
+                        </p>
+                      )}
+
+                      <p>
+                        <strong>Driver:</strong>{" "}
+                        {parcel.driver_name || "Not assigned yet"}
+                      </p>
+
+                      <p>
+                        <strong>Parcel Status:</strong>{" "}
+                        <span
+                          className={`booking-status ${parcel.status}`}
+                        >
+                          {(parcel.status || "pending")
+                            .replace("_", " ")
+                            .toUpperCase()}
+                        </span>
+                      </p>
+
+                      <p>
+                        <strong>Delivery Cost:</strong>{" "}
+                        {parcel.delivery_cost
+                          ? `₹${parcel.delivery_cost}`
+                          : "Not confirmed yet"}
+                      </p>
+
+                      {parcel.matched_ride && (
+                        <p>
+                          <strong>Matched Ride ID:</strong>{" "}
+                          {parcel.matched_ride}
+                        </p>
+                      )}
+
+                      {parcel.status === "delivered" && (
+                        <p>
+                          <strong>Delivery:</strong>{" "}
+                          Completed successfully!
+                        </p>
+                      )}
+
+                      {/* Parcel Delivery Progress Tracker */}
+                      <div className="parcel-progress">
+                        <h4>Delivery Progress</h4>
+
+                        {[
+                          { status: "accepted", label: "Accepted" },
+                          { status: "picked_up", label: "Picked Up" },
+                          { status: "in_transit", label: "In Transit" },
+                          { status: "delivered", label: "Delivered" },
+                        ].map((step, index) => {
+                          const statusOrder = [
+                            "pending",
+                            "accepted",
+                            "picked_up",
+                            "in_transit",
+                            "delivered",
+                          ];
+
+                          const currentIndex = statusOrder.indexOf(
+                            parcel.status
+                          );
+
+                          const completed =
+                            currentIndex >= index + 1;
+
+                          return (
+                            <p key={step.status}>
+                              <span
+                                style={{
+                                  color: completed
+                                    ? "#22C55E"
+                                    : "#999",
+                                  fontWeight: "bold",
+                                }}
+                              >
+                                {completed ? "✓" : "○"} {step.label}
+                              </span>
+                            </p>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
-              {/* Parcel Delivery Progress Tracker */}
-<div className="parcel-progress">
-
-  <h4>Delivery Progress</h4>
-
-  {[
-    { status: "accepted", label: "Accepted" },
-    { status: "picked_up", label: "Picked Up" },
-    { status: "in_transit", label: "In Transit" },
-    { status: "delivered", label: "Delivered" },
-  ].map((step, index) => {
-    const statusOrder = [
-      "pending",
-      "accepted",
-      "picked_up",
-      "in_transit",
-      "delivered",
-    ];
-
-    const currentIndex = statusOrder.indexOf(parcel.status);
-    const completed = currentIndex >= index + 1;
-
-    return (
-      <p key={step.status}>
-        <span style={{
-          color: completed ? "#22C55E" : "#999",
-          fontWeight: "bold",
-        }}>
-          {completed ? "✓" : "○"} {step.label}
-        </span>
-      </p>
-    );
-  })}
-
-</div>
-
-            </div>
-          ))}
-
-        </div>
-      )}
-
-  </div>
-)}
+          </div>
+        )}
 
         {/* MY BOOKINGS */}
         {showBookings && (
           <div className="my-rides-section">
-
             <h2>My Bookings</h2>
 
             {bookingMessage && (
@@ -1650,10 +1698,8 @@ const organizationRides = filteredRides.filter(
 
             {!bookingsLoading && myBookings.length > 0 && (
               <div className="my-rides-list">
-
                 {myBookings.map((booking) => (
                   <div className="my-ride-card" key={booking.id}>
-
                     <h3>Booking #{booking.id}</h3>
 
                     <p>
@@ -1668,64 +1714,67 @@ const organizationRides = filteredRides.filter(
 
                     <p>
                       <strong>Booking Date:</strong>{" "}
-                      {new Date(booking.created_at).toLocaleDateString()}
+                      {new Date(
+                        booking.created_at
+                      ).toLocaleDateString()}
                     </p>
 
                     <p>
                       <strong>Status:</strong>{" "}
-                      <span className={`booking-status ${booking.status}`}>
+                      <span
+                        className={`booking-status ${booking.status}`}
+                      >
                         {booking.status.toUpperCase()}
                       </span>
                     </p>
-                    {booking.status === "accepted" && (
-  <>
-    <button
-      onClick={() =>
-        setTrackingRideId(
-          trackingRideId === booking.ride
-            ? null
-            : booking.ride
-        )
-      }
-    >
-      {trackingRideId === booking.ride
-        ? "Close Tracking"
-        : "Track Ride"}
-    </button>
 
-    {trackingRideId === booking.ride && (
-      <LiveRideTracking
-        rideId={booking.ride}
-        token={token}
-        mode="passenger"
-      />
-    )}
-  </>
-)}
+                    {booking.status === "accepted" && (
+                      <>
+                        <button
+                          onClick={() =>
+                            setTrackingRideId(
+                              trackingRideId === booking.ride
+                                ? null
+                                : booking.ride
+                            )
+                          }
+                        >
+                          {trackingRideId === booking.ride
+                            ? "Close Tracking"
+                            : "Track Ride"}
+                        </button>
+
+                        {trackingRideId === booking.ride && (
+                          <LiveRideTracking
+                            rideId={booking.ride}
+                            token={token}
+                            mode="passenger"
+                          />
+                        )}
+                      </>
+                    )}
 
                     {(booking.status === "pending" ||
                       booking.status === "accepted") && (
                       <button
                         className="reject-booking-btn"
-                        onClick={() => handleCancelBooking(booking.id)}
+                        onClick={() =>
+                          handleCancelBooking(booking.id)
+                        }
                       >
                         Cancel Booking
                       </button>
                     )}
-
                   </div>
                 ))}
-
               </div>
             )}
-
           </div>
         )}
 
         {/* SOS ALERT HISTORY */}
         {showSOSHistory && (
           <div className="my-rides-section">
-
             <h2>Emergency SOS History</h2>
 
             <button
@@ -1737,7 +1786,9 @@ const organizationRides = filteredRides.filter(
               Back to Dashboard
             </button>
 
-            {sosHistoryLoading && <p>Loading SOS history...</p>}
+            {sosHistoryLoading && (
+              <p>Loading SOS history...</p>
+            )}
 
             {sosHistoryError && (
               <p className="login-error">{sosHistoryError}</p>
@@ -1753,20 +1804,21 @@ const organizationRides = filteredRides.filter(
               !sosHistoryError &&
               sosAlerts.length > 0 && (
                 <div className="my-rides-list">
-
                   {sosAlerts.map((alert) => (
                     <div className="my-ride-card" key={alert.id}>
-
                       <h3>🚨 Alert #{alert.id}</h3>
 
                       <p>
                         <strong>Message:</strong>{" "}
-                        {alert.message || "Emergency assistance required."}
+                        {alert.message ||
+                          "Emergency assistance required."}
                       </p>
 
                       <p>
                         <strong>Date:</strong>{" "}
-                        {new Date(alert.created_at).toLocaleString()}
+                        {new Date(
+                          alert.created_at
+                        ).toLocaleString()}
                       </p>
 
                       <p>
@@ -1776,24 +1828,22 @@ const organizationRides = filteredRides.filter(
 
                       <p>
                         <strong>Status:</strong>{" "}
-                        <span className={`booking-status ${alert.status}`}>
+                        <span
+                          className={`booking-status ${alert.status}`}
+                        >
                           {alert.status.toUpperCase()}
                         </span>
                       </p>
-
                     </div>
                   ))}
-
                 </div>
               )}
-
           </div>
         )}
 
         {/* EMERGENCY CONTACTS */}
         {showContacts && (
           <div className="my-rides-section">
-
             <h2>📞 Emergency Contacts</h2>
 
             <button
@@ -1807,8 +1857,10 @@ const organizationRides = filteredRides.filter(
               Back to Dashboard
             </button>
 
-            <form onSubmit={handleAddContact} className="contact-form">
-
+            <form
+              onSubmit={handleAddContact}
+              className="contact-form"
+            >
               <input
                 type="text"
                 placeholder="Contact Name"
@@ -1829,12 +1881,13 @@ const organizationRides = filteredRides.filter(
                 type="text"
                 placeholder="Relationship (Example: Father)"
                 value={contactRelationship}
-                onChange={(e) => setContactRelationship(e.target.value)}
+                onChange={(e) =>
+                  setContactRelationship(e.target.value)
+                }
                 required
               />
 
               <button type="submit">Add Contact</button>
-
             </form>
 
             {contactMessage && (
@@ -1853,13 +1906,11 @@ const organizationRides = filteredRides.filter(
               <p>No emergency contacts added yet.</p>
             ) : (
               <div className="my-rides-list">
-
                 {contacts.map((contact) => (
                   <div
                     className="my-ride-card contact-card"
                     key={contact.id}
                   >
-
                     <h3>{contact.name}</h3>
 
                     <p>
@@ -1874,26 +1925,25 @@ const organizationRides = filteredRides.filter(
                     <button
                       type="button"
                       className="reject-booking-btn"
-                      onClick={() => handleDeleteContact(contact.id)}
+                      onClick={() =>
+                        handleDeleteContact(contact.id)
+                      }
                     >
                       Delete Contact
                     </button>
-
                   </div>
                 ))}
-
               </div>
             )}
-
           </div>
         )}
-
       </main>
     </div>
   );
 }
 
 export default PassengerDashboard;
+
 
 
 

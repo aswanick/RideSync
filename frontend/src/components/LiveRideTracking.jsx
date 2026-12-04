@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   MapContainer,
@@ -42,7 +41,7 @@ function LiveRideTracking({ rideId, token, mode }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const API = "https://ridesync-backend-p7x5.onrender.com";
+  const API = `${import.meta.env.VITE_API_URL}/api/rides`;
 
   // Send driver's current location to backend
   const updateLocation = async (latitude, longitude) => {
