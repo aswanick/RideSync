@@ -98,7 +98,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/rides/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -153,7 +153,7 @@ const [organizationError, setOrganizationError] = useState("");
       }
 
       const response = await fetch(
-        `http://127.0.0.1:8000/api/rides/match/?${params.toString()}`,
+        `https://ridesync-backend.onrender.com`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -182,7 +182,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/bookings/my-bookings/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -211,7 +211,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/safety/my-alerts/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -242,7 +242,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/safety/contacts/",
+        "https://ridesync-backend.onrender.coms",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -282,7 +282,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/safety/contacts/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {
@@ -326,7 +326,7 @@ const [organizationError, setOrganizationError] = useState("");
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/bookings/parcels/create/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {
@@ -345,13 +345,13 @@ const [organizationError, setOrganizationError] = useState("");
 
         // Get recommended drivers
         const recommendationResponse = await fetch(
-          `http://127.0.0.1:8000/api/bookings/parcels/${data.id}/recommendations/`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+  `https://ridesync-backend.onrender.com`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
 
         const recommendationData = await recommendationResponse.json();
 
@@ -389,7 +389,7 @@ const fetchParcelHistory = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/bookings/parcels/my-parcels/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -422,7 +422,7 @@ const fetchOrganizations = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/organizations/available/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -452,7 +452,7 @@ const fetchOrganizations = async () => {
 const fetchMyMemberships = async () => {
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/organizations/my-memberships/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -484,7 +484,7 @@ const handleJoinOrganization = async (organizationId) => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/organizations/join/",
+      "https://ridesync-backend.onrender.com",
       {
         method: "POST",
         headers: {
@@ -528,7 +528,7 @@ const handleJoinOrganization = async (organizationId) => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/safety/contacts/${contactId}/`,
+        `https://ridesync-backend.onrender.com`,
         {
           method: "DELETE",
           headers: {
@@ -594,7 +594,7 @@ const organizationRides = filteredRides.filter(
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/bookings/create/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {
@@ -655,17 +655,16 @@ const organizationRides = filteredRides.filter(
     setBookingMessage("");
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/bookings/${bookingId}/cancel/`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
+  const response = await fetch(
+    `https://ridesync-backend.onrender.com`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
       const data = await response.json();
 
       if (response.ok) {
@@ -707,7 +706,7 @@ const organizationRides = filteredRides.filter(
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/safety/sos/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {

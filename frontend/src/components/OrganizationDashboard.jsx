@@ -50,7 +50,7 @@ const [showOrganizationRides, setShowOrganizationRides] = useState(false);
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/organizations/register/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {
@@ -91,7 +91,7 @@ const [showOrganizationRides, setShowOrganizationRides] = useState(false);
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/organizations/my-organization/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -127,7 +127,7 @@ const [showOrganizationRides, setShowOrganizationRides] = useState(false);
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/organizations/members/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -165,7 +165,7 @@ const [showOrganizationRides, setShowOrganizationRides] = useState(false);
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/organizations/members/${membershipId}/status/`,
+        `https://ridesync-backend.onrender.com`,
         {
           method: "PATCH",
           headers: {
@@ -211,7 +211,7 @@ const fetchOrganizationRides = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/organizations/my-organization/rides/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("access")}`,

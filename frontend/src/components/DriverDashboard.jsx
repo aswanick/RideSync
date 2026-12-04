@@ -93,7 +93,7 @@ const [organizationLoading, setOrganizationLoading] = useState(false);
   const fetchMyRides = async () => {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/rides/my-rides/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -119,7 +119,7 @@ const fetchMyOrganization = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/organizations/my-organization/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -151,7 +151,7 @@ const fetchMyOrganization = async () => {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/bookings/requests/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -180,7 +180,7 @@ const fetchMyOrganization = async () => {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/bookings/parcels/driver-requests/",
+        "https://ridesync-backend.onrender.com",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -214,20 +214,23 @@ const fetchMyOrganization = async () => {
     setError("");
     setMessage("");
 
-    try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/bookings/parcels/${parcelId}/status/`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            status: newStatus,
-            ...(rideId !== null && { ride_id: rideId }),
-          }),
-        }
+    
+
+  try {
+   const response = await fetch(
+    `https://ridesync-backend.onrender.com`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        status: newStatus,
+        ...(rideId !== null && { ride_id: rideId }),
+      }),
+    }
+
       );
 
       const data = await response.json();
@@ -260,7 +263,7 @@ const fetchParcelHistory = async () => {
 
   try {
     const response = await fetch(
-      "http://127.0.0.1:8000/api/bookings/parcels/driver-history/",
+      "https://ridesync-backend.onrender.com",
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -290,7 +293,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/api/bookings/parcels/${parcelId}/status/`,
+      `https://ridesync-backend.onrender.com`,
       {
         method: "PATCH",
         headers: {
@@ -337,7 +340,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/rides/",
+        "https://ridesync-backend.onrender.com",
         {
           method: "POST",
           headers: {
@@ -414,7 +417,7 @@ const handleParcelDeliveryStatus = async (parcelId, newStatus) => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/bookings/${bookingId}/status/`,
+        `https://ridesync-backend.onrender.com`,
         {
           method: "PATCH",
           headers: {
